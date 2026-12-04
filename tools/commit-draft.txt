@@ -1,0 +1,27 @@
+智能体：加草稿概念，先建再启用
+
+目标 A 里最后一条 P1 问题：临时调试产物会变成永久档案。实测里智能体排查故障时
+顺手建了个 probe-test 智能体，那一刻就是正式编制，能派活、进审计链，只能删不能撤回。
+
+现在把「建」和「启用」分成两步：
+- AgentProfile 加 draft 组件；agent_manage save 新建的一律是草稿
+- AgentStore.published() 排除草稿，team_run 只认这份清单，草稿永远派不到活
+- action=publish 转正，action=discard 丢草稿（一次清理不留记录），reset 移除已发布的
+- 改一个已发布的智能体不会降级回草稿——编辑在用成员不该悄悄停用它
+- 内置三个天生已发布；老数据没有 draft 字段，反序列化默认 false，行为不变
+- AdminApi 的 agents 列表带 draft，写入口支持 publish/discard
+- 配置页卡片给草稿打徽标、加提示语，按钮换成 编辑/发布/丢弃草稿
+
+一处连带修正：TeamToolsTest 断言的是旧文案「没有这些智能体」，
+现在错误信息变成「没有这些已启用的智能体……（草稿不能用，需要先发布）」，断言已同步。
+
+测试 5 项（AgentDraftLifecycleTest）：新建是草稿且派活被拒、发布后可派活、
+丢弃草稿后彻底消失、已发布的拒绝被丢弃、编辑不降级、内置天生已发布。
+
+验证：
+- mvn -o test：Tests run 272, Failures 0, Errors 0，BUILD SUCCESS，退出码 0
+- npm run build 通过
+- 真机走 HTTP：/api/admin/agents 依次 save(draft=True) → publish(draft=False)
+  → discard 已发布的返回 400 且记录还在 → reset 后消失；中文名 utf8 正常
+- 真机截图确认配置页渲染出「草稿」徽标、「草稿还派不了活」提示与「发布 / 丢弃草稿」按钮
+- check-ui 走完 7 页面 + 6 个配置标签，输出「问题：无」

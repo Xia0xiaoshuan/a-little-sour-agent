@@ -1,0 +1,31 @@
+修掉「凭据误判打断整轮」，并让拆解计划全程可见
+
+截图里那条红字 Possible credential; redact before saving 来自 Memory 的凭据守卫：
+它在「把工具结果写进记录」时也会跑，一旦命中就抛异常，整轮对话直接中断。
+智能体读自己的源码就会触发——Memory.java 里本来就有 password/token 这些字面量，
+还有一句作为替换串的私钥头。
+
+一、凭据守卫改成隐去值并继续（不再抛）
+- 新增 Memory.redact()：只把疑似凭据的「值」换成 [已隐去]，键名、引号、上下文原样保留
+- 写库两条路径（append / appendAgentMessages）改用 redact，绝不抛异常
+- 保留 checkText() 作为"必须在入口拒绝"的场合使用，并补齐 looksLikeCredential()
+- 修掉两个真实盲区：
+  · 私钥只判了开头标记，导致源码里一句孤立头就被当成私钥 → 改成「头 + 后续 base64 正文」
+  · 键名两侧不允许引号，导致最常见的形式 {"password":"..."} 反而漏掉 → 允许引号
+- 契约变了，两个既有测试跟着改：MemoryTest / CourseworkSaveTest 从"断言抛异常"
+  改成"断言值被隐去"——这才是正确的契约
+
+二、拆解计划可见（plan_update）
+- 新增 PlanTools：agent 可调 plan_update 写出 3-8 步计划并更新每步状态
+  （pending/in_progress/done/failed，也接受 doing/completed/todo/error 这些写法）
+- 通过已有的 LifeAgent.Progress 通道推 {plan:{steps,note}}，和工作台事件流同一条路
+- 系统提示新增第 6 条：多步任务先列拆解，每完成一步更新状态，不许闷头连做十几步
+- 界面新增「计划」卡片（在「执行进度」上方）：每步带 待办/进行中/已完成/失败 标记，
+  顶部显示 N/M 步完成，有 note 时附在下面
+- 计划工具注册时不走角色白名单，它是"让用户看见"的通道，不该被挡
+
+测试：PlanToolsTest 5 项（推送、宽松写法、非法值拒绝、空/超长拒绝、缺标题拒绝）+
+WorkbenchToolBatchEventTest 加 1 项（计划确实被转发进事件流）。全套 282 项全绿。
+
+说明：这轮是在你 11:25 提交的 7f893bc（逐动作进度 + 运行中补充指令）之上做的，
+没有改动你新增的 phaseProgress/toolProgress 与 steering，计划卡片与它们并存。

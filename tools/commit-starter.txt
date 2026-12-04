@@ -1,0 +1,32 @@
+Spring Boot Starter：第一次真启动，抓出三个缺陷
+
+上一轮 README 写的是「已编译打包通过，尚未做 Spring 容器内的启动验证」。
+这轮补上：新建 examples/spring-boot-demo，一个不写任何 @Bean 的最小宿主应用，
+打 fat jar 后真启动，用 /lifecore/{ping,info,tools,config} 四个只读端点验证装配。
+
+一启动就连撞三个问题，全都是「只编译不运行」看不见的：
+
+1. 核心把 Spring AI 的自动配置漏进宿主应用。
+   spring-ai-alibaba-graph-core 会把 SpringAiRetryAutoConfiguration 带进 classpath，
+   它依赖 org.springframework.core.retry.RetryTemplate，Boot 3.2 里不存在，
+   于是只用 starter 的普通应用启动即崩。修法：核心 pom 里 graph-core 与 mcp 标 optional。
+2. 核心的 31 个类 import tools.jackson.*，却从来没声明过 Jackson 3，
+   一直靠 mcp 传递进来。上一条修完立刻暴露 ClassNotFoundException: JacksonException。
+   修法：核心 pom 显式声明 tools.jackson.core:jackson-databind:3.1.8。
+3. 最隐蔽的一条：lifecore.workspace: . 被 Spring 的 String→Path 转换当成 classpath
+   资源解析，fat jar 里解析成 tomcat-docbase.<端口>.<随机数>，
+   智能体的工作区围栏圈住的是临时目录，而应用照常启动、配置看上去完全正确。
+   定位过程：加 /lifecore/config 端点打印 user.dir、绑定原值、解析后路径和属性源，
+   一眼看到绑定值是 "." 而 Path 却是临时目录。
+   修法：LifeCoreProperties 改收字符串，由 resolve() 自己按 user.dir 解析，不碰资源解析器。
+
+顺带：
+- 把 CorePersona.TEXT 从 ConversationService 里搬出来。原来 LifeContext 的提示词拼装
+  引用那个常量，读代码的人无法判断智能体主链路到底要不要 graph 依赖；现在答案一眼可见。
+- spring-boot-starter 加了 junit-jupiter 与 surefire，新增 6 项 LifeCorePropertiesTest，
+  覆盖留空默认、占位点号、相对路径、绝对路径、首尾空白、预算下界校验。
+
+验证：
+- 核心 242 项测试全绿，BUILD SUCCESS，退出码 0
+- starter 6 项测试全绿，退出码 0
+- fat jar 真启动，agentWorkspace 解析为应用目录，24 个工具与风险级别正常，中文正常

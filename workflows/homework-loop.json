@@ -1,0 +1,50 @@
+{
+  "name" : "homework-loop",
+  "version" : 1,
+  "description" : "学习通作业的一条完整回路：读待办 → 归一化 → 判断要不要初稿 → 起草初稿（模型可写，绝不代交）→ 截止跟踪 → 只记录你自己交的。",
+  "scenario" : "coursework",
+  "roles" : [ ],
+  "nodes" : [ {
+    "id" : "n1",
+    "goal" : "读取待办作业",
+    "deps" : [ ],
+    "capability" : [ "homework_scan" ],
+    "accept" : "homework_scan 报出本地库里每一项未交作业，并且明确说出「没有作业」也是一种结论",
+    "kind" : "SEQ"
+  }, {
+    "id" : "n2",
+    "goal" : "归一化（课程／标题／截止）",
+    "deps" : [ "n1" ],
+    "capability" : [ "homework_scan" ],
+    "accept" : "每项都有课程、标题、截止三样；截止不知道就写「待确认」，绝不猜一个具体时刻",
+    "kind" : "SEQ"
+  }, {
+    "id" : "n3",
+    "goal" : "判断是否需初稿",
+    "deps" : [ "n2" ],
+    "capability" : [ "homework_scan" ],
+    "accept" : "每项都有明确判定：需要初稿／已有初稿（同内容版本不重复）／需要你本人做（并写明原因）",
+    "kind" : "SEQ"
+  }, {
+    "id" : "n4",
+    "goal" : "起草初稿（模型可写，绝不代交）",
+    "deps" : [ "n3" ],
+    "capability" : [ "homework_draft" ],
+    "accept" : "需要初稿的每一项都有一份本地初稿；作业的完成状态一个字都没变，也没有任何提交动作",
+    "kind" : "SEQ"
+  }, {
+    "id" : "n5",
+    "goal" : "截止跟踪与提醒",
+    "deps" : [ "n2" ],
+    "capability" : [ "homework_due" ],
+    "accept" : "逾期、24 小时内到期、截止未知三类分开列出来，且不影响起草那一支",
+    "kind" : "SEQ"
+  }, {
+    "id" : "n6",
+    "goal" : "交付留痕（只记录你自己交的）",
+    "deps" : [ "n1" ],
+    "capability" : [ "homework_delivered" ],
+    "accept" : "只记下你亲口说的「已交」和凭据；代理没有提交、也无法提交任何作业",
+    "kind" : "SEQ"
+  } ]
+}

@@ -1,0 +1,50 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>life.spf</groupId><artifactId>lifetwin-memory</artifactId><version>0.1.0-SNAPSHOT</version>
+  <properties><maven.compiler.release>21</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
+  <dependencies>
+    <!--
+      这两个依赖都在核心内部使用（ConversationService 用 graph，DesktopClient 用 MCP 客户端），
+      但都标成 optional：本模块编译与运行需要它们，使用 starter 的宿主应用不会被动继承。
+
+      原因是一次真实事故：spring-ai-alibaba-graph-core 会把 Spring AI 的自动配置
+      （SpringAiRetryAutoConfiguration 等）传递到宿主应用的 classpath 上，
+      而那套自动配置依赖 org.springframework.core.retry.RetryTemplate，
+      在 Spring Boot 3.2 上不存在，结果是一个只用 starter 的普通应用启动即崩。
+      标成 optional 之后，宿主应用按需自己引入，起不来的问题从根上消失。
+    -->
+    <dependency>
+      <groupId>com.alibaba.cloud.ai</groupId><artifactId>spring-ai-alibaba-graph-core</artifactId>
+      <version>2.1.0.0</version><optional>true</optional>
+    </dependency>
+    <dependency>
+      <groupId>io.modelcontextprotocol.sdk</groupId><artifactId>mcp</artifactId>
+      <version>2.2.0</version><optional>true</optional>
+    </dependency>
+    <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><version>2.5.252</version></dependency>
+    <!--
+      核心的 31 个类直接 import tools.jackson.*（Jackson 3），但此前从未声明这个依赖，
+      一直是靠 mcp 传递进来的。把 mcp 标成 optional 之后立刻暴露：
+      宿主应用里 java.lang.ClassNotFoundException: tools.jackson.core.JacksonException。
+      自己直接用的库就要自己声明，这条不能省。
+    -->
+    <dependency>
+      <groupId>tools.jackson.core</groupId><artifactId>jackson-databind</artifactId>
+      <version>3.1.8</version>
+    </dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.14.5</version><scope>test</scope></dependency>
+  </dependencies>
+  <build><plugins>
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version>
+      <executions><execution><id>reusable-framework</id><goals><goal>jar</goal></goals>
+        <configuration><classifier>framework</classifier><excludes>
+          <exclude>life/spf/LifeTwin.class</exclude><exclude>life/spf/model/**</exclude>
+        </excludes></configuration>
+      </execution></executions>
+    </plugin>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version></plugin>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version></plugin>
+    <plugin><groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.5.0</version><configuration><mainClass>life.spf.LifeTwin</mainClass></configuration></plugin>
+  </plugins></build>
+</project>

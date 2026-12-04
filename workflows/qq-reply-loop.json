@@ -1,0 +1,50 @@
+{
+  "name" : "qq-reply-loop",
+  "version" : 1,
+  "description" : "QQ 私信回复的一条完整回路：收件（按外部编号去重）→ 来意研判 → 起草 → 等你确认（不确认不发）→ 发送并取回执 → 把确认过的正文回流成措辞示例。",
+  "scenario" : "qq-private",
+  "roles" : [ ],
+  "nodes" : [ {
+    "id" : "n1",
+    "goal" : "收件（按外部编号去重）",
+    "deps" : [ ],
+    "capability" : [ "qq_reply_accept" ],
+    "accept" : "这条消息在本地收件箱里恰好一行；同一编号重复投递只留一条，第二次不再派生任何东西",
+    "kind" : "SEQ"
+  }, {
+    "id" : "n2",
+    "goal" : "来意研判",
+    "deps" : [ "n1" ],
+    "capability" : [ "qq_reply_intent" ],
+    "accept" : "说清这条消息是「要回」还是「可以放着」，并把理由与相印证的记忆一起写下来",
+    "kind" : "SEQ"
+  }, {
+    "id" : "n3",
+    "goal" : "起草回复",
+    "deps" : [ "n2" ],
+    "capability" : [ "qq_reply_draft" ],
+    "accept" : "有一条可直接发送的正文；同一条消息重复起草不再问模型",
+    "kind" : "SEQ"
+  }, {
+    "id" : "n4",
+    "goal" : "等你确认（不确认不发）",
+    "deps" : [ "n3" ],
+    "capability" : [ ],
+    "accept" : "你亲口说发（或在工作台上点了发送）；这一步没有完成，后面的发送就轮不到",
+    "kind" : "SEQ"
+  }, {
+    "id" : "n5",
+    "goal" : "发送并取回执",
+    "deps" : [ "n4" ],
+    "capability" : [ "qq_reply_send" ],
+    "accept" : "消息真的发出去了，回执写进本地；同一条消息不会因为崩溃被发第二遍",
+    "kind" : "SEQ"
+  }, {
+    "id" : "n6",
+    "goal" : "把确认过的正文回流为措辞示例",
+    "deps" : [ "n5" ],
+    "capability" : [ "qq_reply_example" ],
+    "accept" : "这句已经发出去的正文成为这场会话的措辞示例；没发出去的正文不会被当成示例",
+    "kind" : "SEQ"
+  } ]
+}

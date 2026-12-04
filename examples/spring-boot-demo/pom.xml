@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.2.10</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>life.spf.demo</groupId>
+  <artifactId>lifecore-spring-demo</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <name>LifeCore Spring Boot Demo</name>
+  <description>把 LifeCore starter 装进一个真实 Spring Boot 应用并验证自动装配</description>
+
+  <properties>
+    <java.version>21</java.version>
+    <lifecore.version>0.1.0-SNAPSHOT</lifecore.version>
+    <!-- 本机离线仓库里 10.1.30 缺 jar，同一条 10.1.x 线上取 10.1.41 -->
+    <tomcat.version>10.1.41</tomcat.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!--
+        LifeCore 核心用的是 Jackson 3（tools.jackson.*），而 Jackson 3 的 databind 仍然依赖
+        com.fasterxml.jackson.core:jackson-annotations —— 只是要求更新的版本。
+        Spring Boot 3.2 的依赖管理把 jackson-annotations 钉在 2.15.4，缺少 JsonSerializeAs，
+        于是应用启动时抛 ClassNotFoundException。这里显式抬到 2.21。
+        实测：2.15.4 到 2.20 都没有 JsonSerializeAs，2.21 起才有。
+      -->
+      <dependency>
+        <groupId>com.fasterxml.jackson.core</groupId>
+        <artifactId>jackson-annotations</artifactId>
+        <version>2.21</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>life.spf</groupId>
+      <artifactId>lifecore-spring-boot-starter</artifactId>
+      <version>${lifecore.version}</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>

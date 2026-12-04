@@ -1,0 +1,11 @@
+{
+  "name" : "coursework-pending",
+  "description" : "看一眼本地记录里还有哪些学习通作业没交。只读本地库，不联网、不提交任何东西。注意学习通不公布截止时间，所以这里没法按紧急程度排。",
+  "scenario" : "coursework-pending",
+  "roles" : [ ],
+  "steps" : [ {
+    "tool" : "coursework_list",
+    "arguments" : "{\"pending_only\":true}",
+    "rationale" : "默认只看未交的；已交的不占注意力"
+  } ]
+}

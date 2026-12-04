@@ -1,0 +1,23 @@
+{
+  "name" : "self-improve",
+  "description" : "改自己之前的固定验证套路：先确认基线是绿的，再确认前端能构建，然后核对改动了哪些文件、留下可追溯记录。任何自我修改都建议先绑到智能体上，改完跑一遍——后端测试过了不代表前端还能构建。",
+  "scenario" : "self-improve",
+  "roles" : [ "coder" ],
+  "steps" : [ {
+    "tool" : "run_command",
+    "arguments" : "mvn -o -B test",
+    "rationale" : "先跑全套测试确认基线。基线本来是红的，就没有资格把失败归因到这次改动上"
+  }, {
+    "tool" : "run_command",
+    "arguments" : "npm --prefix workbench run build",
+    "rationale" : "后端测试绿了不代表前端还能构建，界面改动必须单独验一次"
+  }, {
+    "tool" : "run_command",
+    "arguments" : "git status --short",
+    "rationale" : "确认只改了自己打算改的文件，没有顺手碰到别处"
+  }, {
+    "tool" : "run_command",
+    "arguments" : "git log --oneline -5",
+    "rationale" : "留下可追溯的改动记录，方便回溯是哪一次引入的问题"
+  } ]
+}

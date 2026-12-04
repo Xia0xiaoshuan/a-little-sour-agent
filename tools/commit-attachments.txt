@@ -1,0 +1,36 @@
+作业：附件下载打通，又做完四份作业
+
+上一轮把「题目在附件里」当成障碍，列了四份做不了的作业。这轮发现那个结论是错的。
+
+关键在 Referer：直接请求 ananas/status/<对象id> 返回 403，看起来像没权限，
+其实是没带 Referer。加上 Referer: https://mooc1.chaoxing.com/ 之后，
+同一个地址返回 200 和 JSON，download 字段是 cldisk 的签名地址；
+直接请求那个地址同样 403，同样补 Referer 就好。下载字节数与 JSON 的 length 完全一致。
+
+三门课跑下来拿到 23 个附件，包含 ICO提取实验.docx、论文.docx、
+data_3class.rar（Eco/Sport/Tech 三个 .data）、软件安全实验一/三的模板等。
+
+新增：
+- tools/chaoxing-reader/download-attachments.py   作业附件批量下载（三步：取对象id、
+  请求 status、带 Referer 取文件，并用 length 校验字节数）
+- tools/chaoxing-reader/probe-attach-download.py  监听点击后的网络响应找真实地址
+- tools/chaoxing-reader/probe-file-fetch.py       逐组试请求头定位 403 原因
+- tools/read-office.py                            docx/pptx 正文抽取
+- tools/show-course-works.py                      打印某份作业的完整题目要求
+- tools/count-pending.py                          按扫描结果逐条统计未交作业
+- tools/make-ioc-report.py                        IOC 提取实验报告
+- tools/make-topic-jieba-reports.py               话题追踪 + jieba 分词两份报告
+- tools/make-swsec3-report.py                     软件安全实验三四张自绘图 + 报告
+- 作业交付/信息内容安全-IOC提取/                   ioc_extractor.py + 真实运行结果
+- 作业交付/信息内容安全-话题追踪/                  topic_detector.py + 三个 .data
+- 作业交付/信息内容安全-jieba分词/                 jieba_analysis.py + 118 条领域词典
+- 作业交付/软件安全-实验三/图/                     DFD、用例图、攻击树
+
+四份报告里的数字全部来自真实执行：
+- IOC：5 个候选 IP 筛出 2 个，13 个 IOC 覆盖 6 类，顺手发现指导书正则的点号漏转义
+- 话题追踪：344 条样本，NB 78.85%/CV 72.06%，SVM 80.77%/75.28%，KMeans 纯度 39.53%
+- jieba：同一篇论文，术语整词识别率 38/118 -> 93/118，名词占比 +3.62 个百分点
+- 软件安全实验三：DFD、用例图、攻击树全部脚本绘制，水印可用 --student 重出
+
+未交作业从 25 条降到 8 条，9 门课里信息内容安全已经全齐。
+17 份 docx 全部通过 check-docx（无星号、无圆点、无 Markdown 痕迹）。

@@ -1,0 +1,11 @@
+{
+  "name" : "qq-recent-digest",
+  "description" : "回顾本地收件箱里最近 10 条 QQ 消息，私聊和群聊都在内。只读本地记录，不会替你回复任何人。",
+  "scenario" : "qq-recent-digest",
+  "roles" : [ ],
+  "steps" : [ {
+    "tool" : "qq_recent",
+    "arguments" : "{\"limit\":10}",
+    "rationale" : "先看最近十条；需要更多就把 limit 调大，最多 30"
+  } ]
+}

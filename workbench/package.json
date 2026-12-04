@@ -1,0 +1,1 @@
+{"name":"lifetwin-workbench","private":true,"type":"module","scripts":{"build":"vite build"},"dependencies":{"lucide-vue-next":"^0.577.0","markdown-it":"^15.0.3","vue":"^3.5.0"},"devDependencies":{"typescript":"^5.9.0","vite":"^7.2.0"}}

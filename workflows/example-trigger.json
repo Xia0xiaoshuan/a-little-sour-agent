@@ -1,0 +1,15 @@
+{
+  "name" : "auto-report-safe",
+  "description" : "示例：有人在群里喊『收到请回复』时，自动回一句『已收到』。演示通用触发引擎——把一个工作流绑定到一个场景，场景发生就自动跑，仍受风险门与掌握度约束。",
+  "scenario" : "group-ack",
+  "trigger" : {
+    "source" : "qq-group",
+    "pattern" : "收到请回复",
+    "captures" : [ ]
+  },
+  "steps" : [ {
+    "tool" : "reply-group",
+    "arguments" : "0|已收到",
+    "rationale" : "群内确认类消息，低后果回执"
+  } ]
+}

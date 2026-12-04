@@ -1,0 +1,45 @@
+/.local-inventory/
+/.local-mysql/
+/.local-db-lab/
+/target/
+/.lifetwin/
+examples/embed/target/
+examples/spring-boot-demo/target/
+examples/spring-boot-demo/boot.log
+/workbench/node_modules/
+/workbench/dist/
+/desktop-mcp/target/
+/lifecore-spring-boot-starter/target/
+/.idea/
+/NapCat.Shell.zip
+/NapCatQQ-main.zip
+tools/cm.txt
+tools/message.txt
+tools/commit-msg.txt
+/tools/db-lab/__pycache__/
+
+# 界面验收脚本的默认截图目录，属于运行产物不入库
+/ui-shots/
+
+# 我自己的课程作业与针对性脚本：留在本机，不进版本库。
+# 报告和答案公开在 GitHub 上会带来查重与抄袭风险，框架本身不需要它们。
+# 「作业交付/」同时是 Chaoxing 同步工具的默认输出目录，运行时才生成。
+/作业交付/
+/tools/db-lab/
+/tools/make-homework.py
+/tools/make-linux-labs.py
+/tools/make-lstm-report.py
+/tools/make-quiz-answers.py
+/tools/make-ioc-report.py
+/tools/make-swsec1-report.py
+/tools/make-swsec3-report.py
+/tools/make-topic-jieba-reports.py
+/tools/attach-homework.py
+/tools/fetch-cve-records.py
+/tools/show-cve-records.py
+/tools/commit-db-lab.txt
+
+# 插件 jar 是用户自己装的东西，不进版本库
+/extensions/lib/*.jar
+
+/plugins/*/target/

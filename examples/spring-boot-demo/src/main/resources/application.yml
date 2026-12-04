@@ -1,0 +1,17 @@
+﻿server:
+  port: 8380
+
+lifecore:
+  data-directory: ./target/lifecore-data
+  workspace: .
+  role: assistant
+  approval: deny
+  auto-start-scheduler: false
+  limits:
+    max-steps: 6
+    history-messages: 12
+
+logging:
+  level:
+    root: warn
+    life.spf: info

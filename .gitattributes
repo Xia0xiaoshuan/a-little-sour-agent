@@ -1,0 +1,13 @@
+# 统一换行，避免 Windows 提交把整个仓库的 diff 变成全行改动
+* text=auto
+
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.sh  text eol=lf
+
+*.png binary
+*.jpg binary
+*.docx binary
+*.zip binary
+*.jar binary
