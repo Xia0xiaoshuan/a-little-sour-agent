@@ -1,0 +1,15 @@
+{
+  "name" : "publish-privacy-check",
+  "description" : "发布前隐私自检：扫描发布副本（默认 .publish/）里是否残留本机路径、真实密钥、QQ号、姓名等敏感字面量，帮助判断能否安全公开。只读，不改文件。",
+  "scenario" : "publish-privacy-check",
+  "roles" : [ ],
+  "steps" : [ {
+    "tool" : "list_dir",
+    "arguments" : "{\"path\":\".publish\",\"depth\":1}",
+    "rationale" : "先确认发布副本存在及其顶层内容"
+  }, {
+    "tool" : "run_command",
+    "arguments" : "{\"command\":\"cd .publish && grep -rnE 'D:\\\\\\\\mathlife|E:\\\\\\\\games|E:\\\\\\\\Javatools|C:\\\\\\\\Users|sk-[A-Za-z0-9]{20,}|宋鹏飞' . 2>/dev/null | head -50; echo \\\"---count---\\\"; grep -rlE 'D:\\\\\\\\mathlife|E:\\\\\\\\games|sk-[A-Za-z0-9]{20,}|宋鹏飞' . 2>/dev/null | wc -l\",\"timeout_seconds\":60}",
+    "rationale" : "扫描敏感字面量命中位置与文件数，作为发布决策依据"
+  } ]
+}

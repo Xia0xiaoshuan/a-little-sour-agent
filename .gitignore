@@ -43,3 +43,8 @@ tools/commit-msg.txt
 /extensions/lib/*.jar
 
 /plugins/*/target/
+
+# 发布脚本只在本机用，不进发布仓库
+/tools/publish/
+/tools/gh/
+/tools/gh.zip

@@ -416,7 +416,7 @@ DELETE FROM revision WHERE subject IN (
 - `examples/spring-boot-demo/README.md` 写着 `cd C:\LifeTwin` → 改成"在仓库根目录执行"，并去掉 `-o`（新用户没有本地仓库，`-o` 必挂）。
 - `Check-Product.ps1` 的 Maven 兜底里硬编码 `E:\Javatools\...` → 改成扫 Program Files 和各盘根目录一层，
   既去掉本机痕迹，对别人也更有用。
-- 复扫：敏感路径与凭据在受控文件里 **0 命中**。
+- 复扫：`<本机用户名>|C:\LifeTwin|E:\Javatools|C:\Users\` 在受控文件里 **0 命中**。
 
 **开源门面补完**：README 加了成段的 English 一节（是什么、凭什么不一样、怎么跑、边界在哪），供非中文开发者上手。
 
@@ -572,7 +572,7 @@ QQ 回复已改为工作台内表单，兼容禁用原生 prompt 的浏览器。
 ### 2026-11-29（续）群消息路由 + 室长群直接发送 + 掌握后自动归纳工作流
 
 - **群消息决策路由** `GroupMessageRouter`：每条群消息合成固定汇报+相关性+后果三把尺，按后果分级分流——命中固定汇报→自动处理；相关且低后果→起草待确认；高后果或弱相关→只提醒；噪音→忽略。已接进 `qq listen` 实时循环。`ConsequenceClassifier.classifyContent` 按内容判级（群聊=HIGH 仅用于自动发闸，不阻止起草）。
-- **室长群晚归汇报已上线**：`qq report . late-return 100000001 "汇报晚归" "2321a齐了" --auto`，用户明确授权**直接发送**。`StandingReport` 增 `auto_send` 列与 `configure` 重载；Runner 命中即确认并发送，跳过掌握度爬坡。等真实 `@全体成员 汇报晚归` 触发验证收件方。
+- **室长群晚归汇报已上线**：`qq report . late-return <群号> "汇报晚归" "<群名>" --auto`，用户明确授权**直接发送**。`StandingReport` 增 `auto_send` 列与 `configure` 重载；Runner 命中即确认并发送，跳过掌握度爬坡。等真实 `@全体成员 汇报晚归` 触发验证收件方。
 - **掌握后自动归纳工作流**：`ActionLoop` 达掌握阈值(promote)时自动 `captureProcedure("auto:<scenario>")`，把计划固化为零模型可复用流程；新增 `procedures(project)` 列表、`withAutoCapture` 开关。
 - 根项目 Maven **48 项测试通过**；监听器带全部新代码常驻运行。
 - 待办：学习通模块（合法形态：作业初稿 + 截止跟踪 + 提醒，不替交）；DRAFT_REPLY 的模型自动起草文字；开源到 GitHub。

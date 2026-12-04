@@ -53,9 +53,9 @@ class StandingReportTest {
         // 项目作用域由本体给出，这里用固定值代替原来的项目路径。
         String scope = "scope-test";
         try (var reports = new StandingReport(data, scope)) {
-            reports.configure("late-return", 100000001L, "汇报晚归", "2321a齐了", true);
-            var m = reports.match(100000001L, "@全体成员 汇报晚归").orElseThrow();
-            assertEquals("2321a齐了", m.template());
+            reports.configure("late-return", 100200300L, "汇报晚归", "寝室齐了", true);
+            var m = reports.match(100200300L, "@全体成员 汇报晚归").orElseThrow();
+            assertEquals("寝室齐了", m.template());
             assertTrue(m.autoSend());
             // Confirm-first default stays false when not opted in.
             reports.configure("confirm-one", 5L, "报数", "ok");

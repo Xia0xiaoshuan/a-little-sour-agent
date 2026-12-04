@@ -1,7 +1,6 @@
-# SPF LifeTwin
+# LifeCore
 
-一个跑在自己电脑上的**私人数字生命系统**：本体只读、能力靠加装、每一步都能看见、每次改动都能回退。
-有持续身份、长期记忆，能替你干活，也能在你纠正它时慢慢学会你的偏好。
+一个跑在自己电脑上的**私人智能体框架**：本体只读、能力靠加装、每一步都能看见、每次改动都能回退。
 
 > An agent framework that runs on your own machine. The core is read-only; capabilities are added as
 > plugins (workflows). Every risky action goes through a risk gate, every added capability keeps a
@@ -93,7 +92,7 @@ mvn -B install -DskipTests dependency:build-classpath "-Dmdep.outputFile=target/
 ```
 
 依次跑后端测试、前端构建、文档格式、真机界面回归，最后给 `ALL PASS (4 steps, ~60s)`。
-只想跑测试：`mvn -o -B test`（当前基线 **493 项全绿**，Failures 0 / Errors 0）。
+只想跑测试：`mvn -o -B test`（当前 **489** 项；以 `target/surefire-reports` 实测为准）。
 
 ## 核心概念
 

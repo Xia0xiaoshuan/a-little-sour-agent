@@ -17,7 +17,7 @@ class GroupMessageRouterTest {
     @Test void routesReportReplyRemindAndIgnoreByTheThreeJudges() throws Exception {
         Path data = root.resolve("db");
         Path project = Files.createDirectory(root.resolve("proj"));
-        long dorm = 100000001L;
+        long dorm = 100200300L;
         // 插件侧不再有 LifeTwinRuntime：固定汇报直接绑定上下文给的作用域，记忆走 Facts 端口。
         var ctx = new TestContext(data, project);
         var facts = ctx.facts();

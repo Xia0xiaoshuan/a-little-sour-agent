@@ -1,0 +1,23 @@
+{
+  "name" : "github-publish",
+  "description" : "一键跑完 GitHub 发布前自检：DPAPI 解密 PAT 验身份 → 查远端仓库状态 → 核对发布副本与远端是否一致。只读（不推送、不改远端），用于确认「现在推上去会是什么状态」。",
+  "scenario" : "github-publish",
+  "roles" : [ ],
+  "steps" : [ {
+    "tool" : "run_command",
+    "arguments" : "{\"command\":\"cd /d/mathlife && C:/Python314/python.exe .lifetwin/gh_util.py whoami\",\"timeout_seconds\":120}",
+    "rationale" : "DPAPI 解出 PAT 并调 /user 验证身份，凭据链路不通就没必要往下走"
+  }, {
+    "tool" : "run_command",
+    "arguments" : "{\"command\":\"cd /d/mathlife && C:/Python314/python.exe .lifetwin/gh_util.py repo Xia0xiaoshuan/-a-little-sour-agent\",\"timeout_seconds\":120}",
+    "rationale" : "读远端仓库可见性、默认分支、简介与 pushed_at，确认目标仓库存在"
+  }, {
+    "tool" : "run_command",
+    "arguments" : "{\"command\":\"cd /d/mathlife/.publish && git status --short && echo '---branch---' && git branch --show-current && echo '---ahead-behind---' && git rev-list --left-right --count origin/main...main\",\"timeout_seconds\":90}",
+    "rationale" : "检查发布副本是否干净、以及相对远端领先/落后几个提交"
+  }, {
+    "tool" : "run_command",
+    "arguments" : "{\"command\":\"cd /d/mathlife && C:/Python314/python.exe .lifetwin/gh_util.py pushes Xia0xiaoshuan/-a-little-sour-agent 3\",\"timeout_seconds\":120}",
+    "rationale" : "API 回读远端最近提交，与上一步本地 HEAD 对照，判断是否需要推送"
+  } ]
+}
