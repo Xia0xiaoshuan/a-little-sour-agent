@@ -210,7 +210,7 @@ public final class LifeContext implements ContextEngine {
     @Override
     public boolean shouldCompact(Usage lastUsage, List<ChatMessage> messages) {
         int used = lastUsage != null && lastUsage.known()
-            ? lastUsage.promptTokens()
+            ? Math.max(lastUsage.promptTokens(), estimateTokens(messages))
             : estimateTokens(messages);
         return used >= contextWindow * threshold;
     }

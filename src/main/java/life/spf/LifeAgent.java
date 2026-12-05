@@ -364,19 +364,21 @@ public final class LifeAgent implements AutoCloseable {
         // Workflow tools are re-registered per child so its playbook is the one it was assigned.
         // 工作树运行记录也不交给子智能体：子任务不该去推进（甚至收回）父任务的那条运行。
         var filtered = allTools.filter(tool -> target.allows(tool.name())
+            && !tool.name().equals("delegate") && !tool.name().equals("team_run")
             && !tool.name().startsWith("workflow_") && !tool.name().startsWith("tree_"));
         // A read-only agent gets a gate that refuses writes outright — purpose text is not enforcement.
         var childGate = new Gate(profile != null && profile.readOnly() ? Gate.DENY_ALL : confirmer);
         var playbook = profile == null ? List.of("*") : profile.workflows();
         new WorkflowTools(workspace, filtered, childGate, target, playbook).registerInto(filtered);
 
-        var context = new LifeContext(memory, scope, model, modelId, workspace,
+        String childModel = life.spf.agent.ExecutionModel.current(modelId);
+        var context = new LifeContext(memory, scope, model, childModel, workspace,
             LifeContext.windowFromEnvironment(), target);
         var childConfig = new AgentLoop.Config(Math.max(1, maxSteps),
             Math.min(config.historyMessages(), 8), config.maxToolResultChars());
         var loop = new AgentLoop(model, filtered, childGate,
             new MemoryTranscript(memory, scope), context, childConfig, data.resolve("spill"));
-        return new LifeAgent(runtime, memory, workspace, scope, data, model, modelId, childConfig,
+        return new LifeAgent(runtime, memory, workspace, scope, data, model, childModel, childConfig,
             allTools, filtered, loop, target, roles, depth + 1, false, null, confirmer,
             null, life.spf.agent.Mastery.NONE, null);
     }

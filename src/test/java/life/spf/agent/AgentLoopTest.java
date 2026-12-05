@@ -249,6 +249,24 @@ class AgentLoopTest {
         assertEquals(2, attempts.get(), "溢出后应压缩并只重试一次");
     }
 
+    @Test void overflowWithoutCompressibleHistoryWritesCheckpointAndResumes() throws Exception {
+        var attempts = new AtomicInteger();
+        ChatModel model = (id, messages, tools) -> {
+            if (attempts.incrementAndGet() == 1)
+                throw new IllegalStateException("maximum context length exceeded");
+            assertTrue(messages.getLast().text().contains("task-tail"));
+            return ChatReply.of("continued");
+        };
+        var loop = new AgentLoop(model, new ToolRegistry(), new Gate(Gate.DENY_ALL),
+            Transcript.inMemory(), ContextEngine.of("sys"), AgentLoop.Config.defaults(), spill);
+        String task = "x".repeat(12000) + "task-tail";
+        assertEquals("continued", loop.run("same-session", "parent", task).text());
+        try (var files = java.nio.file.Files.list(spill)) {
+            var checkpoint = files.filter(path -> path.toString().endsWith(".md")).findFirst().orElseThrow();
+            assertTrue(java.nio.file.Files.readString(checkpoint).contains(task));
+        }
+    }
+
     @Test void aNonOverflowFailureIsNotRetried() throws Exception {
         var attempts = new AtomicInteger();
         ChatModel model = (id, messages, tools) -> {

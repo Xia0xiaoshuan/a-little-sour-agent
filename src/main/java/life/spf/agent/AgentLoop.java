@@ -237,7 +237,8 @@ public final class AgentLoop {
             // Persist the intent before any side effect, then answer every call.
             transcript.append(session, List.of(assistant));
             var calls = reply.toolCalls();
-            var outputs = executePhase(runId + "-" + steps, calls);
+            String phaseId = runId + "-" + steps;
+            var outputs = ExecutionModel.with(modelId, () -> executePhase(phaseId, calls));
             var results = new ArrayList<ChatMessage>(calls.size());
             var pictures = new ArrayList<ChatMessage>();
             var pictureMarkers = new ArrayList<ChatMessage>();
@@ -260,11 +261,7 @@ public final class AgentLoop {
             results.addAll(pictureMarkers);
             transcript.append(session, results);
 
-            if (context.shouldCompact(lastUsage, messages)) {
-                var compacted = context.compact(session, messages, lastUsage);
-                if (compacted != null && !compacted.isEmpty()) messages = new ArrayList<>(compacted);
-                announceCompaction();
-            }
+
         }
 
         // Out of steps: ask for a wrap-up with no tools, so partial work is reported instead of lost.
@@ -274,7 +271,7 @@ public final class AgentLoop {
             applySteering(session, messages, steering);
             var request = new ArrayList<>(messages);
             request.add(instruction);
-            var wrapUp = model.chat(modelId, List.copyOf(request), List.of());
+            var wrapUp = askWithOverflowRecovery(session, modelId, request, List.of(), lastUsage, steering);
             if (!steering.acceptReply(true)) {
                 listener.onReplySuperseded();
                 continue;
@@ -309,21 +306,35 @@ public final class AgentLoop {
     private ChatReply askWithOverflowRecovery(String session, String modelId, List<ChatMessage> messages,
                                               List<ToolSchema> schemas, Usage lastUsage, Steering steering) throws Exception {
         applySteering(session, messages, steering);
+        if (context.shouldCompact(lastUsage, messages)) compactRequest(session, messages, lastUsage);
         try {
             return model.chat(modelId, List.copyOf(messages), schemas);
-        } catch (Exception failure) {
-            String message = failure.getMessage();
-            if (!ChatModel.looksLikeOverflow(message)) throw failure;
-            var compacted = context.compact(session, messages, lastUsage);
-            if (compacted == null || compacted.size() >= messages.size())
-                throw new IllegalStateException("上下文已超出模型上限，且无法进一步压缩。"
-                    + "请新建一个对话，或让它把结论写成文件后再继续。原始错误：" + message, failure);
+        } catch (Exception overflow) {
+            if (!ChatModel.looksLikeOverflow(overflow.getMessage())) throw overflow;
+            if (compactRequest(session, messages, lastUsage)) {
+                try {
+                    return model.chat(modelId, List.copyOf(messages), schemas);
+                } catch (Exception retry) {
+                    if (!ChatModel.looksLikeOverflow(retry.getMessage())) throw retry;
+                }
+            }
+            if (spillDirectory == null) throw overflow;
+            var recovery = ConversationCheckpoint.save(spillDirectory, messages);
             messages.clear();
-            messages.addAll(compacted);
-            applySteering(session, messages, steering);
-            announceCompaction();
+            messages.addAll(recovery);
+            transcript.append(session, List.of(recovery.getLast()));
             return model.chat(modelId, List.copyOf(messages), schemas);
         }
+    }
+
+    private boolean compactRequest(String session, List<ChatMessage> messages, Usage usage) {
+        var compacted = context.compact(session, messages, usage);
+        if (compacted == null || compacted.isEmpty() || compacted.equals(messages)) return false;
+        var replacement = List.copyOf(compacted);
+        messages.clear();
+        messages.addAll(replacement);
+        announceCompaction();
+        return true;
     }
 
     private List<ToolResult> executePhase(String phaseId, List<ToolCall> calls) {

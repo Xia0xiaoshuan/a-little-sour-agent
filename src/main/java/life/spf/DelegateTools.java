@@ -64,15 +64,12 @@ final class DelegateTools {
         int maxSteps = Math.max(1, Math.min(20, args.path("max_steps").asInt(8)));
 
         Role role = roles.get(roleId).orElse(Role.RESEARCHER);
-        var child = factory.spawn(role, maxSteps);
-        try {
-            var outcome = child.ask("sub-" + UUID.randomUUID(), modelId,
+        try (var slot = ChildWorkers.acquire(); var child = factory.spawn(role, maxSteps)) {
+            var outcome = child.ask("sub-" + UUID.randomUUID(), life.spf.agent.ExecutionModel.current(modelId),
                 task + "\n\n（你是被派来调研的子智能体。只做只读查证，最后用要点清单交付结论和来源，"
                     + "不要提问、不要要求确认、不要尝试写任何东西。）");
             return "子智能体「" + role.name() + "」完成调研（" + outcome.steps() + " 步，"
                 + (outcome.exhausted() ? "达到步数上限" : "正常结束") + "）：\n\n" + outcome.text();
-        } finally {
-            child.close();
         }
     }
 

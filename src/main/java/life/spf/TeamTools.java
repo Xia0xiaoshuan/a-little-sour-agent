@@ -57,7 +57,7 @@ final class TeamTools {
                     "properties", Map.of(
                         "tasks", Map.of(
                             "type", "array",
-                            "description", "最多 6 个并行任务",
+                            "description", "每批最多 6 个任务，同时运行最多 3 个",
                             "items", Map.of(
                                 "type", "object",
                                 "properties", Map.of(
@@ -219,7 +219,7 @@ final class TeamTools {
             var owner = parent.get();
             var role = owner.roleStore().get(profile.roleId()).orElse(Role.RESEARCHER);
             // The single team_run approval covers every member's own role permissions.
-            try (var child = owner.spawn(profile, role, Math.min(role.maxSteps(), 20), Gate.ALLOW_ALL)) {
+            try (var slot = ChildWorkers.acquire(); var child = owner.spawn(profile, role, Math.min(role.maxSteps(), 20), Gate.ALLOW_ALL)) {
                 // Forward each member's activity to the caller's stream: a silent 60-second wait reads
                 // exactly like a hang, so every tool call is announced as it happens.
                 child.loop().listener(new life.spf.agent.AgentLoop.Listener() {
@@ -232,7 +232,7 @@ final class TeamTools {
                                 "result", abbreviate(result, 300))));
                     }
                 });
-                var outcome = child.ask("team-" + profile.id() + "-" + UUID.randomUUID(), modelId,
+                var outcome = child.ask("team-" + profile.id() + "-" + UUID.randomUUID(), life.spf.agent.ExecutionModel.current(modelId),
                     task.instruction() + "\n\n（你是团队里的「" + profile.name() + "」，职责："
                         + (profile.purpose().isBlank() ? "按任务要求完成" : profile.purpose())
                         + "。你看不到其他人的对话和主对话，请独立完成并直接交付结论与依据。）");
