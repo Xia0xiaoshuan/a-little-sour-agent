@@ -198,7 +198,7 @@ public final class AgentLoop {
         var messages = new ArrayList<ChatMessage>();
         String system = context.systemPrompt(session);
         if (system != null && !system.isBlank()) messages.add(ChatMessage.system(system));
-        messages.addAll(transcript.history(session, config.historyMessages()));
+        messages.addAll(HistoryReplay.prepare(transcript.history(session, config.historyMessages())));
         var user = hasImages ? ChatMessage.user(userText, List.copyOf(images)) : ChatMessage.user(userText);
         messages.add(user);
         transcript.append(session, List.of(hasImages

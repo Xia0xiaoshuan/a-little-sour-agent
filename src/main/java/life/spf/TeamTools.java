@@ -7,9 +7,6 @@ import life.spf.model.ToolCall;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.*;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 让一个智能体把活分给一队智能体，各自带着自己的角色和自己的套路并行干。
@@ -182,32 +179,14 @@ final class TeamTools {
                 + "（草稿不能用，需要先发布）");
 
         long started = System.nanoTime();
-        var outcomes = new ArrayList<Outcome>();
         // 先告诉界面这一队有几个成员，界面才能显示 "2/3 完成"，而不是只看到一串活动芯片。
         parent.get().progress().event(Map.of("team", Map.of(
             "total", tasks.size(),
             "members", tasks.stream().map(Task::agentId).toList())));
-        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-            var futures = new ArrayList<Future<Outcome>>(tasks.size());
-            for (var task : tasks) futures.add(executor.submit(() -> runOne(task)));
-            for (var future : futures) {
-                try {
-                    var outcome = future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-                    outcomes.add(outcome);
-                    parent.get().progress().event(Map.of("teamDone", Map.of(
-                        "member", outcome.agentId(), "name", outcome.name(),
-                        "ok", outcome.ok(), "finished", outcomes.size(),
-                        "total", tasks.size())));
-                } catch (Exception failure) {
-                    var failed = new Outcome("?", "?", false,
-                        "等待结果失败：" + failure.getClass().getSimpleName(), 0, 0);
-                    outcomes.add(failed);
-                    parent.get().progress().event(Map.of("teamDone", Map.of(
-                        "member", "?", "name", "?", "ok", false,
-                        "finished", outcomes.size(), "total", tasks.size())));
-                }
-            }
-        }
+        var outcomes = TeamExecution.run(tasks, java.time.Duration.ofSeconds(TIMEOUT_SECONDS),
+            this::runOne, (outcome, finished) -> parent.get().progress().event(Map.of("teamDone", Map.of(
+                "member", outcome.agentId(), "name", outcome.name(), "ok", outcome.ok(),
+                "finished", finished, "total", tasks.size()))));
         return report(outcomes, (System.nanoTime() - started) / 1_000_000);
     }
 

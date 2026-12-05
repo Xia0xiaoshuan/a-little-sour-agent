@@ -27,26 +27,29 @@ public interface Transcript {
     /** Default in-memory implementation. */
     final class MemoryTranscript implements Transcript {
         private final List<ChatMessage> messages = new ArrayList<>();
+        private final java.util.Map<String, List<ChatMessage>> sessions = new java.util.HashMap<>();
         private Usage usage = Usage.NONE;
 
         @Override
-        public void append(String session, List<ChatMessage> delta) {
+        public synchronized void append(String session, List<ChatMessage> delta) {
+            sessions.computeIfAbsent(session, key -> new ArrayList<>()).addAll(delta);
             messages.addAll(delta);
         }
 
         @Override
-        public List<ChatMessage> history(String session, int maxMessages) {
-            int from = Math.max(0, messages.size() - Math.max(0, maxMessages));
-            return List.copyOf(messages.subList(from, messages.size()));
+        public synchronized List<ChatMessage> history(String session, int maxMessages) {
+            var history = sessions.getOrDefault(session, List.of());
+            int from = Math.max(0, history.size() - Math.max(0, maxMessages));
+            return List.copyOf(history.subList(from, history.size()));
         }
 
         @Override
-        public void recordUsage(String session, Usage reported) {
+        public synchronized void recordUsage(String session, Usage reported) {
             if (reported != null && reported.known()) usage = reported;
         }
 
-        public Usage lastUsage() { return usage; }
+        public synchronized Usage lastUsage() { return usage; }
 
-        public List<ChatMessage> all() { return List.copyOf(messages); }
+        public synchronized List<ChatMessage> all() { return List.copyOf(messages); }
     }
 }
